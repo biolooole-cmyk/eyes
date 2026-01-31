@@ -1,0 +1,317 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f8f9fa;
+    color: #2c3e50;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+h1 {
+    color: #2c3e50;
+    font-size: 2em;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #7f8c8d;
+    font-size: 1.1em;
+}
+
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.canvas-container {
+    position: relative;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 20px;
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#eyeCanvas {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.canvas-overlay {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
+.info-panel {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 15px;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    min-width: 200px;
+    font-size: 0.9em;
+}
+
+.info-panel h3 {
+    margin-bottom: 10px;
+    color: #2c3e50;
+    font-size: 1em;
+}
+
+.info-item {
+    margin-bottom: 8px;
+    font-size: 0.85em;
+    line-height: 1.5;
+    color: #34495e;
+}
+
+.controls-panel {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 20px;
+    overflow-y: auto;
+    max-height: 600px;
+}
+
+.control-section {
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.control-section:last-child {
+    border-bottom: none;
+}
+
+.control-section h3 {
+    color: #2c3e50;
+    font-size: 1.1em;
+    margin-bottom: 15px;
+}
+
+.button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.btn {
+    padding: 10px 15px;
+    border: 2px solid #3498db;
+    background: white;
+    color: #3498db;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.95em;
+    transition: all 0.3s;
+    font-weight: 500;
+}
+
+.btn:hover {
+    background: #3498db;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+}
+
+.btn.active {
+    background: #3498db;
+    color: white;
+}
+
+label {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 0.9em;
+    color: #34495e;
+}
+
+label input[type="range"] {
+    width: 100%;
+    margin: 8px 0;
+    cursor: pointer;
+}
+
+label input[type="checkbox"] {
+    margin-right: 8px;
+    cursor: pointer;
+}
+
+label span {
+    display: inline-block;
+    min-width: 50px;
+    text-align: right;
+    font-weight: 600;
+    color: #3498db;
+}
+
+.legend {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 20px;
+}
+
+.legend h3 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+    font-size: 1.1em;
+}
+
+.legend-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9em;
+}
+
+.legend-color {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+    border: 1px solid #ddd;
+    display: inline-block;
+}
+
+/* Анатомічні структури */
+.eye-structure {
+    stroke: #333;
+    stroke-width: 1.5;
+}
+
+.cornea {
+    fill: rgba(232, 244, 248, 0.6);
+    stroke: #5dade2;
+}
+
+.iris {
+    fill: #4a90e2;
+    stroke: #2c5aa0;
+}
+
+.pupil {
+    fill: #000;
+}
+
+.lens {
+    fill: rgba(255, 248, 220, 0.8);
+    stroke: #d4af37;
+}
+
+.vitreous {
+    fill: rgba(240, 240, 240, 0.5);
+    stroke: #b0b0b0;
+}
+
+.retina {
+    fill: rgba(255, 107, 107, 0.3);
+    stroke: #ff6b6b;
+}
+
+.macula {
+    fill: rgba(255, 217, 61, 0.5);
+    stroke: #f4c430;
+}
+
+.optic-nerve {
+    fill: #6bcf7f;
+    stroke: #4a9d5f;
+}
+
+.blind-spot {
+    fill: rgba(139, 69, 19, 0.4);
+    stroke: #8b4513;
+}
+
+/* Промені світла */
+.light-ray {
+    stroke: #ffd700;
+    stroke-width: 2;
+    fill: none;
+    opacity: 0.7;
+    marker-end: url(#arrowhead);
+}
+
+.light-ray-diffused {
+    stroke: #ff6b6b;
+    stroke-width: 1.5;
+    opacity: 0.4;
+    stroke-dasharray: 3,3;
+}
+
+/* Фокус */
+.focus-point {
+    fill: #ff0000;
+    stroke: #cc0000;
+    stroke-width: 2;
+    opacity: 0.8;
+}
+
+.focus-line {
+    stroke: #ff0000;
+    stroke-width: 1;
+    stroke-dasharray: 5,5;
+    opacity: 0.6;
+}
+
+/* Патології */
+.cataract-overlay {
+    fill: rgba(200, 200, 200, 0.6);
+    stroke: #999;
+}
+
+/* Підписи */
+.label {
+    font-size: 12px;
+    fill: #2c3e50;
+    font-weight: 500;
+    pointer-events: none;
+}
+
+.label-line {
+    stroke: #7f8c8d;
+    stroke-width: 1;
+    stroke-dasharray: 2,2;
+}
+
+@media (max-width: 1024px) {
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .controls-panel {
+        max-height: none;
+    }
+}

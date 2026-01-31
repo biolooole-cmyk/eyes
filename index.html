@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Симуляція ока людини (sagittal section)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #FFF7ED 0%, #FDF2E9 50%, #F0F9FF 100%);
+            color: #1F2933;
+            line-height: 1.6;
+            font-size: 18px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFF7ED 50%, #F0F9FF 100%);
+            padding: 48px 40px;
+            border-radius: 24px;
+            box-shadow: 0 6px 24px rgba(255, 159, 67, 0.18);
+            min-height: calc(100vh - 48px);
+            border: 2px solid rgba(255, 159, 67, 0.1);
+        }
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #FF9F43 0%, #4D96FF 50%, #22C55E 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0 0 48px 0;
+            font-weight: 600;
+            font-size: 40px;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+            font-family: 'Poppins', sans-serif;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .controls {
+            margin: 0 0 40px 0;
+            padding: 36px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #F0F9FF 50%, #E0F2FE 100%);
+            border: 3px solid #4D96FF;
+            border-radius: 24px;
+            box-shadow: 0 6px 20px rgba(77, 150, 255, 0.18);
+            position: relative;
+            overflow: hidden;
+        }
+        .controls::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(77, 150, 255, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .control-group {
+            margin: 0 0 28px 0;
+        }
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+        .control-group label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 500;
+            color: #1F2933;
+            font-size: 18px;
+            letter-spacing: -0.2px;
+            font-family: 'Poppins', sans-serif;
+        }
+        .control-group input[type="range"] {
+            width: 320px;
+            margin-right: 16px;
+            vertical-align: middle;
+        }
+        .control-group span {
+            display: inline-block;
+            min-width: 80px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #FF9F43 0%, #FFA94D 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 18px;
+            font-family: 'Poppins', sans-serif;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 12px 24px;
+            border: 2px solid #4D96FF;
+            background: linear-gradient(135deg, #FFFFFF 0%, #F0F9FF 100%);
+            color: #1F2933;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 2px 4px rgba(77, 150, 255, 0.1);
+        }
+        button:hover {
+            background: linear-gradient(135deg, #FF9F43 0%, #FFA94D 100%);
+            color: white;
+            border-color: #FF9F43;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 6px 16px rgba(255, 159, 67, 0.3);
+        }
+        button.active {
+            background: linear-gradient(135deg, #FF9F43 0%, #FFA94D 100%);
+            color: white;
+            border-color: #FF9F43;
+            box-shadow: 0 6px 16px rgba(255, 159, 67, 0.35);
+            transform: scale(1.02);
+        }
+        .control-group input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 12px;
+            background: linear-gradient(90deg, #E5E7EB 0%, #D1D5DB 100%);
+            border-radius: 6px;
+            outline: none;
+            margin: 0;
+            vertical-align: middle;
+            transition: background 0.3s ease;
+        }
+        .control-group input[type="range"]:hover {
+            background: linear-gradient(90deg, #4D96FF 0%, #38BDF8 100%);
+        }
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #FF9F43 0%, #FFA94D 100%);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(255, 159, 67, 0.4);
+            margin-top: -6px;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .control-group input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 4px 12px rgba(255, 159, 67, 0.5);
+        }
+        .control-group input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #FF9F43 0%, #FFA94D 100%);
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 3px 8px rgba(255, 159, 67, 0.4);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .control-group input[type="range"]::-moz-range-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 4px 12px rgba(255, 159, 67, 0.5);
+        }
+        .control-group input[type="range"]::-webkit-slider-runnable-track {
+            background: linear-gradient(90deg, #FF9F43 0%, #22C55E 100%);
+            height: 12px;
+            border-radius: 6px;
+        }
+        .control-group input[type="range"]::-moz-range-track {
+            background: linear-gradient(90deg, #FF9F43 0%, #22C55E 100%);
+            height: 12px;
+            border-radius: 6px;
+        }
+        .visualization-section {
+            margin: 40px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 50%, #DBEAFE 100%);
+            border: 3px solid #4D96FF;
+            border-radius: 24px;
+            min-height: 520px;
+            box-shadow: 0 6px 24px rgba(77, 150, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .visualization-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 50%, rgba(167, 139, 250, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .visualization-section svg {
+            max-width: 100%;
+            height: auto;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+        .info-panel {
+            margin: 40px 0 0 0;
+            padding: 36px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #FEF3C7 50%, #FDE68A 100%);
+            border-left: 6px solid #FF9F43;
+            border-radius: 24px;
+            box-shadow: 0 6px 20px rgba(255, 159, 67, 0.18);
+            border: 2px solid #FFE4B5;
+            border-left: 6px solid #FF9F43;
+            position: relative;
+            overflow: hidden;
+        }
+        .info-panel::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(255, 159, 67, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .info-panel h3 {
+            margin: 0 0 20px 0;
+            color: #FF9F43;
+            font-weight: 600;
+            font-size: 24px;
+            letter-spacing: -0.3px;
+            font-family: 'Poppins', sans-serif;
+        }
+        .info-panel p {
+            margin: 10px 0;
+            line-height: 1.7;
+            color: #4B5563;
+            font-size: 18px;
+            font-family: 'Poppins', sans-serif;
+        }
+        .highlight {
+            background: linear-gradient(135deg, rgba(255, 159, 67, 0.25) 0%, rgba(167, 139, 250, 0.2) 50%, rgba(34, 197, 94, 0.2) 100%);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-weight: 500;
+            border: 1px solid rgba(255, 159, 67, 0.3);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        /* Hover effects for anatomical structures */
+        [data-structure] {
+            transition: stroke-width 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        [data-structure]:hover {
+            stroke: #4D96FF !important;
+            stroke-width: 4 !important;
+            filter: drop-shadow(0 0 8px rgba(77, 150, 255, 0.6));
+        }
+        .perception-panel {
+            margin: 40px 0 0 0;
+            padding: 36px;
+            background: linear-gradient(135deg, #FFFFFF 0%, #F0FDF4 50%, #DCFCE7 100%);
+            border-radius: 24px;
+            border: 3px solid #22C55E;
+            box-shadow: 0 6px 20px rgba(34, 197, 94, 0.18);
+            position: relative;
+            overflow: hidden;
+        }
+        .perception-panel::before {
+            content: '👁️';
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 32px;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+        .perception-panel h3 {
+            margin: 0 0 20px 0;
+            color: #22C55E;
+            font-weight: 600;
+            font-size: 24px;
+            letter-spacing: -0.3px;
+            font-family: 'Poppins', sans-serif;
+        }
+        #perception-display {
+            border: 2px solid #22C55E !important;
+            border-radius: 12px !important;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.2) !important;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        #perception-display:hover {
+            border-color: #FF9F43 !important;
+            box-shadow: 0 6px 20px rgba(255, 159, 67, 0.25) !important;
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Симуляція ока людини (sagittal section)</h1>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label>Режим зору:</label>
+                <div class="button-group">
+                    <button id="btn-normal" class="active">Нормальне око</button>
+                    <button id="btn-myopia">Короткозорість</button>
+                    <button id="btn-hyperopia">Далекозорість</button>
+                    <button id="btn-astigmatism">Астигматизм</button>
+                    <button id="btn-cataract">Катаракта</button>
+                    <button id="btn-presbyopia">Пресбіопія</button>
+                    <button id="btn-retinal-damage">Пошкодження сітківки</button>
+                </div>
+            </div>
+            <div class="control-group">
+                <label>
+                    Довжина очного яблука (мм):
+                    <input type="range" id="eye-length" min="20" max="28" value="24" step="0.5">
+                    <span id="eye-length-value">24.0</span>
+                </label>
+            </div>
+            <div class="control-group">
+                <label>
+                    Відстань до об'єкта:
+                    <input type="range" id="object-distance" min="50" max="500" value="200" step="10">
+                    <span id="object-distance-value">200</span> см
+                </label>
+            </div>
+        </div>
+
+        <div class="visualization-section">
+            <svg id="eyeCanvas" width="1400" height="500" viewBox="0 0 1400 500" style="display: block; border: 1px solid #E5E7EB; background: #fff; border-radius: 8px;">
+            <!-- Background for object area (subtle) -->
+            <rect x="0" y="0" width="300" height="500" fill="#F0F9FF" opacity="0.15"/>
+            
+            <!-- Object in front of eye (tree) -->
+            <g id="object-group">
+                <!-- Will be drawn by JavaScript -->
+            </g>
+            
+            <!-- Light rays will be drawn here by JavaScript -->
+            <g id="light-rays"></g>
+            
+            <!-- Retinal image (inverted) -->
+            <g id="retinal-image">
+                <!-- Will be drawn by JavaScript -->
+            </g>
+            
+            <!-- Focus point will be drawn here -->
+            <g id="focus-point"></g>
+            
+            <!-- Eye structures -->
+            <g id="eye-structures">
+                <!-- Will be drawn by JavaScript -->
+            </g>
+            
+            <!-- Labels -->
+            <g id="labels">            </g>
+        </svg>
+        </div>
+        
+        <!-- Perception Panel -->
+        <div class="perception-panel" id="perception-panel">
+            <h3>Як бачить людина:</h3>
+            <div id="perception-display" style="width: 200px; height: 200px; margin: 20px auto; border: 2px solid #FF9F43; background: white; position: relative; overflow: hidden; border-radius: 4px;">
+                <!-- Perception image will be drawn here -->
+            </div>
+        </div>
+
+        <div class="info-panel" id="info-panel">
+            <h3>Інформація</h3>
+            <p id="condition-name"><strong>Нормальне око</strong></p>
+            <p id="focus-info">Фокус: на сітківці</p>
+            <p id="explanation">Око має нормальну довжину (24мм). Світло фокусується точно на сітківці, забезпечуючи чітке зображення.</p>
+            <p id="affected-structure"></p>
+        </div>
+    </div>
+
+    <script>
+        // Eye simulation - side view (sagittal section)
+        class EyeSimulation {
+            constructor() {
+                this.svg = document.getElementById('eyeCanvas');
+                this.raysGroup = document.getElementById('light-rays');
+                this.focusGroup = document.getElementById('focus-point');
+                this.structuresGroup = document.getElementById('eye-structures');
+                this.labelsGroup = document.getElementById('labels');
+                this.objectGroup = document.getElementById('object-group');
+                this.retinalImageGroup = document.getElementById('retinal-image');
+                this.perceptionDisplay = document.getElementById('perception-display');
+                
+                // Eye parameters - scaled to 47% of canvas width (45-50% range for educational diagram)
+                // Reduced by ~35% from previous size for proportional clarity
+                this.canvasWidth = 1400;
+                this.eyeWidth = this.canvasWidth * 0.47; // 47% of canvas (educational scale, not zoom)
+                // Perfectly center the eye in canvas (horizontal and vertical)
+                this.eyeCenterX = this.canvasWidth / 2; // Perfectly centered horizontally
+                this.eyeCenterY = 250; // Centered vertically
+                this.eyeLength = 24; // mm (normal = 24mm)
+                this.condition = 'normal';
+                this.objectDistance = 200; // cm (distance to object)
+                this.animationFrame = 0;
+                
+                // Convert mm to pixels (scaled proportionally)
+                this.mmToPx = (this.eyeWidth / 2) / 12; // 12mm is half eye width
+                
+                this.init();
+                this.setupEventListeners();
+            }
+            
+            init() {
+                this.render();
+            }
+            
+            setupEventListeners() {
+                const conditions = ['normal', 'myopia', 'hyperopia', 'astigmatism', 'cataract', 'presbyopia', 'retinal-damage'];
+                conditions.forEach(condition => {
+                    document.getElementById(`btn-${condition}`).addEventListener('click', () => {
+                        this.setCondition(condition);
+                        this.updateActiveButton(`btn-${condition}`);
+                    });
+                });
+                
+                const slider = document.getElementById('eye-length');
+                const valueSpan = document.getElementById('eye-length-value');
+                
+                const distanceSlider = document.getElementById('object-distance');
+                const distanceValueSpan = document.getElementById('object-distance-value');
+                distanceSlider.addEventListener('input', (e) => {
+                    this.objectDistance = parseFloat(e.target.value);
+                    distanceValueSpan.textContent = this.objectDistance;
+                    this.render();
+                });
+                slider.addEventListener('input', (e) => {
+                    this.eyeLength = parseFloat(e.target.value);
+                    valueSpan.textContent = this.eyeLength.toFixed(1);
+                    this.render();
+                });
+            }
+            
+            setCondition(condition) {
+                this.condition = condition;
+                // Auto-adjust eye length for some conditions
+                if (condition === 'myopia') {
+                    this.eyeLength = 26;
+                    document.getElementById('eye-length').value = 26;
+                    document.getElementById('eye-length-value').textContent = '26.0';
+                } else if (condition === 'hyperopia') {
+                    this.eyeLength = 22;
+                    document.getElementById('eye-length').value = 22;
+                    document.getElementById('eye-length-value').textContent = '22.0';
+                } else if (condition === 'normal') {
+                    this.eyeLength = 24;
+                    document.getElementById('eye-length').value = 24;
+                    document.getElementById('eye-length-value').textContent = '24.0';
+                }
+                this.render();
+            }
+            
+            updateActiveButton(activeId) {
+                document.querySelectorAll('.button-group button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                document.getElementById(activeId).classList.add('active');
+            }
+            
+            // Calculate eye dimensions based on length
+            getEyeDimensions() {
+                const normalLength = 24; // mm
+                const ratio = this.eyeLength / normalLength;
+                
+                // Eye dimensions (side view) - scaled to 65% of canvas
+                const eyeRadiusX = 12 * ratio * this.mmToPx; // Horizontal radius
+                const eyeRadiusY = 11 * ratio * this.mmToPx; // Vertical radius
+                
+                return {
+                    centerX: this.eyeCenterX,
+                    centerY: this.eyeCenterY,
+                    radiusX: eyeRadiusX,
+                    radiusY: eyeRadiusY,
+                    length: this.eyeLength
+                };
+            }
+            
+            // Calculate point on retina arc (for macula and blind spot positioning)
+            getPointOnRetina(angle) {
+                const dims = this.getEyeDimensions();
+                // Retina thickness ≈ 0.02-0.03 of eye diameter (proportional, same as in drawEyeStructures)
+                const eyeDiameter = (dims.radiusX + dims.radiusY) / 2;
+                const retinaThickness = eyeDiameter * 0.025; // 0.025 of eye diameter
+                const retinaRadiusX = dims.radiusX - retinaThickness - 8; // Match retina inner radius (clearly inside sclera)
+                const retinaRadiusY = dims.radiusY - retinaThickness - 8;
+                
+                // Angle in radians, 0 = right (posterior), π/2 = top, π = left, -π/2 = bottom
+                const x = dims.centerX + retinaRadiusX * Math.cos(angle);
+                const y = dims.centerY + retinaRadiusY * Math.sin(angle);
+                
+                return { x, y };
+            }
+            
+            // Calculate focal point based on condition
+            calculateFocus() {
+                const dims = this.getEyeDimensions();
+                const retinaX = dims.centerX + dims.radiusX - 2; // Posterior retina surface
+                
+                let focusX;
+                let focusPoints = []; // For astigmatism (multiple foci)
+                
+                switch(this.condition) {
+                    case 'myopia':
+                        // Focus before retina (too close)
+                        focusX = retinaX - dims.radiusX * 0.15;
+                        break;
+                    case 'hyperopia':
+                        // Focus behind retina (too far)
+                        focusX = retinaX + dims.radiusX * 0.15;
+                        break;
+                    case 'astigmatism':
+                        // Multiple focal points (uneven refraction)
+                        focusPoints = [
+                            { x: retinaX - dims.radiusX * 0.1, y: dims.centerY - 20 },
+                            { x: retinaX + dims.radiusX * 0.1, y: dims.centerY + 20 }
+                        ];
+                        focusX = retinaX; // Average
+                        break;
+                    case 'presbyopia':
+                        // Focus behind retina (reduced accommodation)
+                        focusX = retinaX + dims.radiusX * 0.1;
+                        break;
+                    default: // normal, cataract, retinal-damage
+                        focusX = retinaX;
+                }
+                
+                return { x: focusX, y: dims.centerY, points: focusPoints };
+            }
+            
+            render() {
+                // Clear previous rendering
+                this.structuresGroup.innerHTML = '';
+                this.raysGroup.innerHTML = '';
+                this.focusGroup.innerHTML = '';
+                this.labelsGroup.innerHTML = '';
+                this.objectGroup.innerHTML = '';
+                this.retinalImageGroup.innerHTML = '';
+                
+                const dims = this.getEyeDimensions();
+                
+                // Draw object in front of eye
+                this.drawObject(dims);
+                
+                // Draw eye structures (side view) - ANATOMY IS LOCKED
+                const eyeGroup = this.drawEyeStructures(dims);
+                
+                // REMOVED: All light rays and ray-based visualization
+                // Image formation is shown ONLY by retinal image positioning
+                
+                // Draw retinal image INSIDE eye group (bound to eye coordinate system)
+                this.drawRetinalImage(dims, eyeGroup);
+                
+                // Update perception panel
+                this.updatePerceptionPanel();
+                
+                // Setup hover interactions (no static labels)
+                this.setupHoverInteractions();
+                
+                // Update info panel
+                this.updateInfo();
+            }
+            
+            drawEyeStructures(dims) {
+                const { centerX, centerY, radiusX, radiusY } = dims;
+                
+                // Create wrapper group for uniform 50% scaling of entire eye
+                const eyeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                eyeGroup.setAttribute('id', 'eye-group-scaled');
+                // Scale from center: translate to center, scale, translate back
+                eyeGroup.setAttribute('transform', `translate(${centerX}, ${centerY}) scale(0.5) translate(${-centerX}, ${-centerY})`);
+                
+                // Calculate eye diameter once for proportional scaling (educational scale)
+                const eyeDiameter = (radiusX + radiusY) / 2;
+                
+                // 1. Sclera (Білкова оболонка) - thick outer shell surrounding entire eyeball
+                // Sclera must surround the entire eyeball, NOT merge with cornea
+                const sclera = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+                sclera.setAttribute('cx', centerX);
+                sclera.setAttribute('cy', centerY);
+                sclera.setAttribute('rx', radiusX);
+                sclera.setAttribute('ry', radiusY);
+                sclera.setAttribute('fill', '#f5f5f5'); // Light colored outer shell
+                sclera.setAttribute('stroke', '#d0d0d0');
+                sclera.setAttribute('stroke-width', '3'); // Thick outer layer
+                sclera.setAttribute('data-structure', 'sclera');
+                sclera.setAttribute('data-name', 'Білкова оболонка');
+                sclera.setAttribute('data-description', 'Біла зовнішня оболонка ока, захищає внутрішні структури');
+                sclera.style.cursor = 'pointer';
+                eyeGroup.appendChild(sclera);
+                
+                // 2. Vitreous body (interior)
+                const vitreous = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+                vitreous.setAttribute('cx', centerX);
+                vitreous.setAttribute('cy', centerY);
+                vitreous.setAttribute('rx', radiusX - 5);
+                vitreous.setAttribute('ry', radiusY - 5);
+                vitreous.setAttribute('fill', 'rgba(240, 240, 240, 0.3)');
+                vitreous.setAttribute('stroke', '#b0b0b0');
+                vitreous.setAttribute('stroke-width', '1');
+                vitreous.setAttribute('data-structure', 'vitreous');
+                vitreous.setAttribute('data-name', 'Склоподібне тіло');
+                vitreous.setAttribute('data-description', 'Прозора гелеподібна речовина, заповнює простір між кришталиком і сітківкою');
+                vitreous.style.cursor = 'pointer';
+                eyeGroup.appendChild(vitreous);
+                
+                // 3. Choroid (Судінна оболонка) - vascular layer BETWEEN sclera and retina
+                // Choroid must be placed between sclera and retina, following eyeball curvature
+                // Layer order: Sclera (outer) → Choroid (middle) → Retina (inner)
+                const choroidThickness = eyeDiameter * 0.02; // Thin vascular layer
+                const choroidRadiusX = radiusX - 3; // Between sclera and retina
+                const choroidRadiusY = radiusY - 3;
+                
+                // Draw choroid as posterior arc (vascular layer)
+                const choroid = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                const choroidStartAngle = -Math.PI / 3; // -60 degrees (top posterior)
+                const choroidEndAngle = Math.PI / 3; // +60 degrees (bottom posterior)
+                const choroidStartX = centerX + choroidRadiusX * Math.cos(choroidStartAngle);
+                const choroidStartY = centerY + choroidRadiusY * Math.sin(choroidStartAngle);
+                const choroidEndX = centerX + choroidRadiusX * Math.cos(choroidEndAngle);
+                const choroidEndY = centerY + choroidRadiusY * Math.sin(choroidEndAngle);
+                
+                const choroidPath = `M ${choroidStartX} ${choroidStartY}
+                                    A ${choroidRadiusX} ${choroidRadiusY} 0 0 1 ${choroidEndX} ${choroidEndY}`;
+                choroid.setAttribute('d', choroidPath);
+                choroid.setAttribute('fill', 'none');
+                choroid.setAttribute('stroke', '#8b4513'); // Darker brown (vascular layer)
+                choroid.setAttribute('stroke-width', '3');
+                choroid.setAttribute('opacity', '0.8');
+                choroid.setAttribute('data-structure', 'choroid');
+                choroid.setAttribute('data-name', 'Судінна оболонка');
+                choroid.setAttribute('data-description', 'Судинний шар між склерою і сітківкою, забезпечує живлення');
+                choroid.style.cursor = 'pointer';
+                eyeGroup.appendChild(choroid);
+                
+                // 4. Retina (thin posterior inner layer) - MUST be fully INSIDE the eyeball
+                // Retina follows the inner curvature - draw as a curved inner arc
+                // Layer order: Sclera → Choroid → Retina (innermost)
+                const retinaThickness = eyeDiameter * 0.025; // 0.025 of eye diameter (thin but visible)
+                // Retina must be INSIDE the choroid - use significantly smaller radius
+                // Calculate retina inner radius - ensure it's clearly inside choroid boundary
+                const retinaInnerRadiusX = radiusX - retinaThickness - 8; // Clearly inside choroid
+                const retinaInnerRadiusY = radiusY - retinaThickness - 8;
+                
+                // Draw retina as a posterior inner arc (curved line following inner eye curvature)
+                // Only the posterior portion (back half) of the retina is visible in side view
+                const retina = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                // Draw posterior arc from top to bottom (angles: -60° to +60°)
+                const retinaStartAngle = -Math.PI / 3; // -60 degrees (top posterior)
+                const retinaEndAngle = Math.PI / 3; // +60 degrees (bottom posterior)
+                const retinaStartX = centerX + retinaInnerRadiusX * Math.cos(retinaStartAngle);
+                const retinaStartY = centerY + retinaInnerRadiusY * Math.sin(retinaStartAngle);
+                const retinaEndX = centerX + retinaInnerRadiusX * Math.cos(retinaEndAngle);
+                const retinaEndY = centerY + retinaInnerRadiusY * Math.sin(retinaEndAngle);
+                
+                // Create arc path for posterior retina (inner curved arc)
+                const retinaPath = `M ${retinaStartX} ${retinaStartY}
+                                   A ${retinaInnerRadiusX} ${retinaInnerRadiusY} 0 0 1 ${retinaEndX} ${retinaEndY}`;
+                retina.setAttribute('d', retinaPath);
+                retina.setAttribute('fill', 'none');
+                retina.setAttribute('stroke', '#ff8c42'); // Soft orange (educational, anatomical tone)
+                retina.setAttribute('stroke-width', '4');
+                retina.setAttribute('stroke-dasharray', '7,5');
+                retina.setAttribute('opacity', '1');
+                retina.setAttribute('class', 'retina-structure');
+                retina.setAttribute('data-structure', 'retina');
+                retina.setAttribute('data-name', 'Сітківка');
+                retina.setAttribute('data-description', 'Сприймає світло та перетворює його на нервові сигнали');
+                retina.style.cursor = 'pointer';
+                eyeGroup.appendChild(retina);
+                
+                // 5. Cornea (anterior bulge) - reduced thickness, flatter curvature
+                const corneaX = centerX - radiusX; // Anterior edge
+                const corneaY = centerY;
+                const corneaBulge = 12; // Reduced bulge (was 20) - flatter, more realistic
+                const corneaWidth = radiusY * 0.5; // Reduced width (was 0.6) - thinner cornea
+                
+                // For astigmatism, make cornea uneven
+                let leftBulge = corneaBulge;
+                let rightBulge = corneaBulge;
+                if (this.condition === 'astigmatism') {
+                    leftBulge = corneaBulge * 0.7;
+                    rightBulge = corneaBulge * 1.3;
+                }
+                
+                const cornea = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                // Gentler, flatter corneal curvature
+                const corneaPath = `M ${corneaX} ${corneaY - corneaWidth}
+                                   Q ${corneaX - leftBulge} ${corneaY - corneaWidth * 0.5}, ${corneaX - rightBulge} ${corneaY}
+                                   Q ${corneaX - leftBulge} ${corneaY + corneaWidth * 0.5}, ${corneaX} ${corneaY + corneaWidth}
+                                   A ${radiusX * 0.25} ${corneaWidth} 0 0 1 ${corneaX} ${corneaY - corneaWidth} Z`;
+                cornea.setAttribute('d', corneaPath);
+                cornea.setAttribute('fill', 'rgba(232, 244, 248, 0.5)');
+                cornea.setAttribute('stroke', '#5dade2');
+                cornea.setAttribute('stroke-width', '1'); // Reduced thickness (was 2) - thinner, more delicate
+                cornea.setAttribute('class', 'cornea-structure');
+                cornea.setAttribute('data-structure', 'cornea');
+                cornea.setAttribute('data-name', 'Рогівка');
+                cornea.setAttribute('data-description', 'Прозора передня частина ока, заломлює світло');
+                cornea.style.cursor = 'pointer';
+                eyeGroup.appendChild(cornea);
+                
+                // 6. Iris (side view - appears as a vertical line/ellipse)
+                const irisX = corneaX + 10;
+                const iris = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+                iris.setAttribute('cx', irisX);
+                iris.setAttribute('cy', centerY);
+                iris.setAttribute('rx', '4');
+                iris.setAttribute('ry', radiusY * 0.4);
+                iris.setAttribute('fill', '#4a90e2');
+                iris.setAttribute('stroke', '#2c5aa0');
+                iris.setAttribute('stroke-width', '1.5');
+                iris.setAttribute('class', 'iris-structure');
+                iris.setAttribute('data-structure', 'iris');
+                iris.setAttribute('data-name', 'Райдужка');
+                iris.setAttribute('data-description', 'Кольорова частина ока, регулює кількість світла');
+                iris.style.cursor = 'pointer';
+                eyeGroup.appendChild(iris);
+                
+                // 7. Pupil (opening in iris) - reduced size, perfectly centered
+                const pupil = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+                pupil.setAttribute('cx', irisX);
+                pupil.setAttribute('cy', centerY);
+                pupil.setAttribute('rx', '1.2'); // Further reduced (was 1.5)
+                pupil.setAttribute('ry', radiusY * 0.18); // Further reduced (was 0.2)
+                pupil.setAttribute('fill', '#000');
+                pupil.setAttribute('class', 'pupil-structure');
+                pupil.setAttribute('data-structure', 'pupil');
+                pupil.setAttribute('data-name', 'Зіниця');
+                pupil.setAttribute('data-description', 'Отвір у райдужці, через який проходить світло');
+                pupil.style.cursor = 'pointer';
+                eyeGroup.appendChild(pupil);
+                
+                // 8. Lens (biconvex oval, behind iris) - clearly oval, biconvex shape
+                // Keep position unchanged - lens center on same axis
+                const lensX = irisX + 15; // Position unchanged
+                const lensWidth = 7; // Slightly narrower for more oval shape
+                const lensHeight = radiusY * 0.45; // Slightly shorter for oval proportion
+                let lensCurvature = 4; // Smooth biconvex curvature
+                
+                // For presbyopia, reduce lens flexibility (less curvature change)
+                if (this.condition === 'presbyopia') {
+                    lensCurvature = 2;
+                }
+                
+                // Draw lens as smooth, symmetric OVAL - clearly biconvex, normal healthy eye
+                // Clean symmetric biconvex shape: both surfaces curved outward, uniform, no distortion
+                const lens = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                // Simple symmetric biconvex oval path: smooth curves, clearly biconvex, no pathology
+                const lensPath = `M ${lensX - lensWidth} ${centerY - lensHeight/2}
+                                 Q ${lensX} ${centerY - lensHeight/2 - lensCurvature}, ${lensX + lensWidth} ${centerY - lensHeight/2}
+                                 Q ${lensX + lensWidth} ${centerY + lensHeight/2 + lensCurvature}, ${lensX + lensWidth} ${centerY + lensHeight/2}
+                                 Q ${lensX} ${centerY + lensHeight/2 + lensCurvature}, ${lensX - lensWidth} ${centerY + lensHeight/2}
+                                 Z`;
+                lens.setAttribute('d', lensPath);
+                
+                // For cataract, add opacity overlay
+                if (this.condition === 'cataract') {
+                    lens.setAttribute('fill', 'rgba(200, 200, 200, 0.7)');
+                    lens.setAttribute('stroke', '#999');
+                } else {
+                    lens.setAttribute('fill', 'rgba(255, 248, 220, 0.8)');
+                    lens.setAttribute('stroke', '#d4af37');
+                }
+                lens.setAttribute('stroke-width', '1.5');
+                lens.setAttribute('class', 'lens-structure');
+                lens.setAttribute('data-structure', 'lens');
+                lens.setAttribute('data-name', 'Кришталик');
+                lens.setAttribute('data-description', 'Двоопукла лінза, фокусує світло на сітківці');
+                lens.style.cursor = 'pointer';
+                eyeGroup.appendChild(lens);
+                
+                // 9. Macula (ON the retina) - positioned opposite pupil on optical axis
+                // Must be ON the retina arc, directly opposite the iris and pupil
+                // Position it on optical axis, near (but not on) the blind spot
+                // Increased size for better visibility while remaining anatomically correct
+                const maculaAngle = -0.1; // Slightly above horizontal, opposite pupil, on optical axis
+                const maculaPoint = this.getPointOnRetina(maculaAngle); // Use getPointOnRetina to ensure it's ON the retina arc
+                // Draw macula as a highlighted spot ON the retina arc (slightly larger for visibility)
+                const maculaSize = eyeDiameter * 0.02; // Increased size (~2% of eye diameter) for educational visibility
+                const macula = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                macula.setAttribute('cx', maculaPoint.x);
+                macula.setAttribute('cy', maculaPoint.y);
+                macula.setAttribute('r', maculaSize);
+                macula.setAttribute('fill', 'rgba(255, 217, 61, 1)');
+                macula.setAttribute('stroke', '#f4c430');
+                macula.setAttribute('stroke-width', '2');
+                macula.setAttribute('class', 'macula-structure');
+                macula.setAttribute('data-structure', 'macula');
+                macula.setAttribute('data-name', 'Жовта пляма');
+                macula.setAttribute('data-description', 'Зона найчіткішого зору, багата на фоторецептори');
+                macula.style.cursor = 'pointer';
+                // Draw after retina to ensure it appears ON the retina arc - visually attached
+                eyeGroup.appendChild(macula);
+                
+                // 10. Blind spot (ON the retina, where optic nerve exits)
+                // Blind spot MUST be a point ON the retina arc
+                // Calculate exact position where optic nerve exits (on retina arc)
+                const opticNerveExitY = centerY - radiusY * 0.2;
+                // Calculate angle: atan2 gives angle from center to optic nerve exit point
+                const opticNerveAngle = Math.atan2(
+                    (opticNerveExitY - centerY) / retinaInnerRadiusY,
+                    retinaInnerRadiusX / retinaInnerRadiusX
+                );
+                // Use getPointOnRetina to ensure blind spot is ON the retina arc
+                
+                // Blind spot is ON the retina at the exit point - where optic nerve originates
+                const blindSpotPoint = this.getPointOnRetina(opticNerveAngle);
+                
+                // Optic nerve proportions relative to eye diameter (educational scale)
+                // Eye diameter ≈ 1.0 unit, optic nerve thickness ≈ 0.08-0.1 of eye diameter
+                const opticNerveWidth = eyeDiameter * 0.09; // 0.09 of eye diameter (noticeable, not negligible)
+                const opticNerveLength = eyeDiameter * 0.5; // Extended length (0.5 of eye diameter) - clearly visible outside eyeball
+                
+                const blindSpotRadius = opticNerveWidth / 2; // Blind spot matches nerve width at connection
+                const blindSpot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                blindSpot.setAttribute('cx', blindSpotPoint.x);
+                blindSpot.setAttribute('cy', blindSpotPoint.y);
+                blindSpot.setAttribute('r', blindSpotRadius);
+                blindSpot.setAttribute('fill', 'rgba(139, 69, 19, 0.9)');
+                blindSpot.setAttribute('stroke', '#8b4513');
+                blindSpot.setAttribute('stroke-width', '3');
+                blindSpot.setAttribute('class', 'blindspot-structure');
+                blindSpot.setAttribute('data-structure', 'blindspot');
+                blindSpot.setAttribute('data-name', 'Сліпа пляма');
+                blindSpot.setAttribute('data-description', 'Місце виходу зорового нерва, немає фоторецепторів');
+                blindSpot.style.cursor = 'pointer';
+                eyeGroup.appendChild(blindSpot);
+                
+                // 11. Optic nerve (exits from blind spot as a cylindrical/tubular structure)
+                // Optic nerve must originate EXACTLY at the blind spot center and continue posteriorly
+                // Visual connection: Retina → blind spot → optic nerve continuation
+                // Scaled proportionally to eye size for visual balance
+                
+                // Calculate direction vector from center to blind spot (exit direction)
+                const exitDirX = (blindSpotPoint.x - centerX) / retinaInnerRadiusX;
+                const exitDirY = (blindSpotPoint.y - centerY) / retinaInnerRadiusY;
+                const exitLength = Math.sqrt(exitDirX * exitDirX + exitDirY * exitDirY);
+                const normalizedX = exitDirX / exitLength;
+                const normalizedY = exitDirY / exitLength;
+                
+                // Optic nerve extends from blind spot posteriorly
+                const nerveEndX = blindSpotPoint.x + normalizedX * opticNerveLength;
+                const nerveEndY = blindSpotPoint.y + normalizedY * opticNerveLength;
+                
+                // Draw optic nerve as a cylindrical tube (path forming a rounded rectangle)
+                const nervePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                // Perpendicular direction for width
+                const perpX = -normalizedY;
+                const perpY = normalizedX;
+                const halfWidth = opticNerveWidth / 2;
+                
+                // Create a rounded tube shape from blind spot
+                const pathData = `M ${blindSpotPoint.x + perpX * halfWidth} ${blindSpotPoint.y + perpY * halfWidth}
+                                 L ${nerveEndX + perpX * halfWidth} ${nerveEndY + perpY * halfWidth}
+                                 A ${halfWidth} ${halfWidth} 0 0 1 ${nerveEndX - perpX * halfWidth} ${nerveEndY - perpY * halfWidth}
+                                 L ${blindSpotPoint.x - perpX * halfWidth} ${blindSpotPoint.y - perpY * halfWidth}
+                                 A ${halfWidth} ${halfWidth} 0 0 1 ${blindSpotPoint.x + perpX * halfWidth} ${blindSpotPoint.y + perpY * halfWidth} Z`;
+                nervePath.setAttribute('d', pathData);
+                nervePath.setAttribute('fill', '#6bcf7f');
+                nervePath.setAttribute('stroke', '#4a9d5f');
+                nervePath.setAttribute('stroke-width', '2');
+                nervePath.setAttribute('class', 'opticnerve-structure');
+                nervePath.setAttribute('data-structure', 'opticnerve');
+                nervePath.setAttribute('data-name', 'Зоровий нерв');
+                nervePath.setAttribute('data-description', 'Передає нервові сигнали від сітківки до мозку');
+                nervePath.style.cursor = 'pointer';
+                eyeGroup.appendChild(nervePath);
+                
+                // 12. Retinal damage visualization (if condition is active)
+                // Must be ON the retina, not floating in vitreous
+                if (this.condition === 'retinal-damage') {
+                    // Position damage on retina surface (posterior, slightly lateral)
+                    const damageAngle = 0.2; // Slightly below horizontal on posterior retina
+                    const damagePoint = this.getPointOnRetina(damageAngle);
+                    const damageArea = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+                    damageArea.setAttribute('cx', damagePoint.x);
+                    damageArea.setAttribute('cy', damagePoint.y);
+                    damageArea.setAttribute('rx', radiusX * 0.12);
+                    damageArea.setAttribute('ry', radiusY * 0.12);
+                    damageArea.setAttribute('fill', 'rgba(255, 0, 0, 0.4)');
+                    damageArea.setAttribute('stroke', '#ff0000');
+                    damageArea.setAttribute('stroke-width', '2.5');
+                    damageArea.setAttribute('stroke-dasharray', '5,5');
+                    // Draw after retina to ensure it's visible on retina surface
+                    eyeGroup.appendChild(damageArea);
+                }
+                
+                // Append the scaled eye group to structures group
+                this.structuresGroup.appendChild(eyeGroup);
+                
+                // Return eyeGroup so retinal image can be added to it
+                return eyeGroup;
+                
+                // Full anatomical eye layers completed
+                // Layer order: Sclera (outer) → Choroid (middle) → Retina (inner)
+                // Lens normalized, pupil reduced, cornea thickness adjusted
+                // Vision disorders simulation added on top of fixed anatomy
+                // Rayless retinal-image-based vision simulation
+                // Image formation explained ONLY by position of small inverted tree relative to retina
+                // Retinal image bound to eye coordinate system
+                // Final UI/UX polish applied – premium educational design
+                // Sliders bound to optics logic, UI and typography improved
+                // Title corrected: Human eye simulation (sagittal section)
+                // All structures are selectable objects with hover interactions
+                // No static labels, no guide lines, only real anatomical elements
+                // Each structure supports: hover highlight, tooltip (name + function)
+            }
+            
+            drawLightRays(dims) {
+                // REMOVED: All light rays and ray-based visualization
+                // The simulation uses ONLY retinal image positioning
+                // No yellow lines, no ray paths, no dots
+            }
+            
+            drawRaySegment(x1, y1, x2, y2, opacity = 0.5, animated = false) {
+                // REMOVED: Ray segment drawing
+                // No rays are drawn in this simulation
+            }
+            
+            drawObject(dims) {
+                // Draw simple tree in front of eye (minimalistic, schematic style)
+                // Distance-based perception logic implemented
+                // Full UI/UX redesign applied — premium STEM interface
+                // UI mood updated: colorful, friendly, child-oriented STEM design
+                // Object position bound to "Distance to object" slider
+                // Tree must be clearly OUTSIDE the eye, to the LEFT of the cornea
+                
+                // Calculate cornea position to ensure tree is well before it
+                const corneaX = dims.centerX - dims.radiusX; // Anterior edge of cornea
+                const minSafeDistance = 80; // Minimum safe gap between object and eye
+                
+                // Bind object position to distance slider
+                // Smaller distance → object moves closer (left on canvas)
+                // Larger distance → object moves farther (farther left on canvas)
+                // Distance range: 50-500 cm, map to position range
+                const minDistance = 50; // cm
+                const maxDistance = 500; // cm
+                const distanceRange = maxDistance - minDistance;
+                const currentDistance = Math.max(minDistance, Math.min(maxDistance, this.objectDistance));
+                
+                // Map distance to X position (closer = smaller X, farther = larger X)
+                // Closer objects (50cm) → near cornea, farther objects (500cm) → far from cornea
+                const distanceRatio = (currentDistance - minDistance) / distanceRange; // 0 to 1
+                const maxDistanceFromCornea = 400; // Maximum distance object can be from cornea
+                const distanceFromCornea = minSafeDistance + (distanceRatio * maxDistanceFromCornea);
+                
+                let objectX = corneaX - distanceFromCornea; // Tree positioned based on distance
+                const objectY = dims.centerY;
+                const crownRadius = 30; // Round green crown
+                const trunkWidth = 8;
+                const trunkHeight = 40;
+                
+                // Ensure tree stays within canvas bounds and never overlaps eye structures
+                // Object = external stimulus, Eye = optical system, They must NOT intersect
+                const minX = 50; // Minimum distance from left edge (tree + crown radius)
+                objectX = Math.max(minX, objectX); // Clamp to ensure tree is visible
+                
+                // Tree crown (round green circle)
+                const crown = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                crown.setAttribute('cx', objectX);
+                crown.setAttribute('cy', objectY - trunkHeight/2);
+                crown.setAttribute('r', crownRadius);
+                crown.setAttribute('fill', '#228b22'); // Green crown
+                crown.setAttribute('stroke', '#006400');
+                crown.setAttribute('stroke-width', '1.5');
+                this.objectGroup.appendChild(crown);
+                
+                // Tree trunk (rectangular brown, vertical)
+                const trunk = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                trunk.setAttribute('x', objectX - trunkWidth/2);
+                trunk.setAttribute('y', objectY);
+                trunk.setAttribute('width', trunkWidth);
+                trunk.setAttribute('height', trunkHeight);
+                trunk.setAttribute('fill', '#8b4513'); // Brown trunk
+                trunk.setAttribute('stroke', '#654321');
+                trunk.setAttribute('stroke-width', '1');
+                this.objectGroup.appendChild(trunk);
+            }
+            
+            drawRaySegment(x1, y1, x2, y2, opacity = 0.5, animated = false) {
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', x1);
+                line.setAttribute('y1', y1);
+                line.setAttribute('x2', x2);
+                line.setAttribute('y2', y2);
+                line.setAttribute('stroke', '#ffd700');
+                line.setAttribute('stroke-width', '1.5');
+                line.setAttribute('opacity', opacity);
+                
+                // Add animation for smooth looping
+                if (animated) {
+                    const anim = document.createElementNS('http://www.w3.org/2000/svg', 'animate');
+                    anim.setAttribute('attributeName', 'opacity');
+                    anim.setAttribute('values', `${opacity};${opacity * 0.3};${opacity}`);
+                    anim.setAttribute('dur', '2s');
+                    anim.setAttribute('repeatCount', 'indefinite');
+                    line.appendChild(anim);
+                }
+                
+                this.raysGroup.appendChild(line);
+            }
+            
+            drawFocus() {
+                // REMOVED: All ray-based focus visualization
+                // No red dots, no yellow lines, no ray endpoints
+                // Image formation is shown ONLY by retinal image positioning
+            }
+            
+            drawRetinalImage(dims, eyeGroup) {
+                // Object-based retinal image visualization
+                // Small schematic TREE (same object as in front), inverted vertically
+                // Represents "The image formed on / relative to the retina"
+                // Focus errors shown by POSITION, not rays or dots
+                // Retinal image bound to eye coordinate system
+                
+                // Calculate retina position in EYE'S LOCAL coordinate system
+                // Retina is at posterior inner wall - use same calculation as retina drawing
+                const { centerX, centerY, radiusX, radiusY } = dims;
+                const eyeDiameter = (radiusX + radiusY) / 2;
+                const retinaThickness = eyeDiameter * 0.025;
+                const retinaInnerRadiusX = radiusX - retinaThickness - 8;
+                const retinaInnerRadiusY = radiusY - retinaThickness - 8;
+                
+                // Retina position on optical axis (angle 0 = posterior, horizontal)
+                // This is the ZERO reference for image positioning
+                const retinaPosition = 0; // Reference plane
+                const retinaX = centerX + retinaInnerRadiusX * Math.cos(retinaPosition);
+                const retinaY = centerY + retinaInnerRadiusY * Math.sin(retinaPosition);
+                
+                // Image dimensions (scaled down, retinal image size)
+                // Note: These are in eye's coordinate system (will be scaled by eyeGroup transform)
+                // Increased by ~30% for better visibility
+                // Base dimensions
+                const baseCrownRadius = 16; // Increased from 12 (33% increase)
+                const baseTrunkWidth = 5; // Increased from 4 (25% increase)
+                const baseTrunkHeight = 26; // Increased from 20 (30% increase)
+                
+                // Calculate image size based on object distance (closer = larger)
+                // Normal distance = 200cm, closer objects appear larger on retina
+                const normalDistance = 200; // cm
+                const distanceRatio = normalDistance / this.objectDistance; // >1 if closer, <1 if farther
+                const imageScale = distanceRatio; // Scale image based on distance
+                
+                // Apply scale to image dimensions
+                const crownRadius = baseCrownRadius * imageScale;
+                const trunkWidth = baseTrunkWidth * imageScale;
+                const trunkHeight = baseTrunkHeight * imageScale;
+                
+                // Calculate image position based on vision mode AND slider values
+                // Sliders bound to optics logic, UI and typography improved
+                // Position is RELATIVE TO RETINA (retinaPosition = 0)
+                let imageOffset = 0; // Offset from retina (0 = on retina)
+                let imageOpacity = 0.6;
+                let useBlur = false;
+                
+                // Calculate base offset from eye length (STEM cause-effect)
+                // Normal eye length = 24mm
+                // Longer eye → focus shifts forward (myopia tendency)
+                // Shorter eye → focus shifts backward (hyperopia tendency)
+                const normalEyeLength = 24; // mm
+                const eyeLengthDifference = this.eyeLength - normalEyeLength; // mm difference
+                const eyeLengthOffset = (eyeLengthDifference / normalEyeLength) * radiusX * 0.15; // Proportional offset
+                
+                // Small meaningful offset (proportional to eye size, in eye coordinates)
+                const smallOffset = radiusX * 0.08; // Small, meaningful distance
+                
+                if (this.condition === 'normal') {
+                    // NORMAL VISION: imageOffset based on eye length slider
+                    // Eye length slider directly affects focus position
+                    imageOffset = eyeLengthOffset; // Slider-controlled offset
+                    if (Math.abs(eyeLengthOffset) > smallOffset * 0.5) {
+                        useBlur = true; // Blur if significantly out of focus
+                    }
+                } else if (this.condition === 'myopia') {
+                    // MYOPIA: imageOffset = -small_distance + eye length effect
+                    imageOffset = -smallOffset + eyeLengthOffset; // Combine condition + slider
+                    useBlur = true; // Soft depth cue for incorrect focus
+                } else if (this.condition === 'hyperopia' || this.condition === 'presbyopia') {
+                    // HYPEROPIA: imageOffset = +small_distance + eye length effect
+                    imageOffset = smallOffset + eyeLengthOffset; // Combine condition + slider
+                    useBlur = true; // Soft depth cue for incorrect focus
+                } else {
+                    // Other conditions (astigmatism, cataract, retinal-damage) - show at retina
+                    imageOffset = eyeLengthOffset; // Still affected by slider
+                    if (this.condition === 'cataract') {
+                        imageOpacity = 0.3; // Reduced opacity for cataract
+                        useBlur = true;
+                    }
+                }
+                
+                // Calculate final image position (retina position + offset)
+                let imageX = retinaX + imageOffset;
+                let imageY = retinaY;
+                
+                // Ensure image stays inside eyeball (never outside)
+                // Constraint: image must stay close to retina, not float randomly
+                const maxX = centerX + radiusX - 5; // Inside eyeball boundary
+                const minX = centerX - radiusX + 5; // Inside eyeball boundary
+                imageX = Math.max(minX, Math.min(maxX, imageX));
+                
+                // Create inverted tree image
+                const image = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                image.setAttribute('id', 'retinal-image-group');
+                
+                // Apply blur filter if needed (soft depth cue for incorrect focus)
+                if (useBlur) {
+                    const filter = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
+                    filter.setAttribute('id', 'imageBlur');
+                    const blur = document.createElementNS('http://www.w3.org/2000/svg', 'feGaussianBlur');
+                    blur.setAttribute('stdDeviation', '1.5');
+                    filter.appendChild(blur);
+                    this.svg.appendChild(filter);
+                    image.setAttribute('filter', 'url(#imageBlur)');
+                }
+                
+                // Inverted crown (upside down - at bottom of inverted tree)
+                // Position in EYE'S LOCAL coordinate system
+                const crown = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                crown.setAttribute('cx', imageX);
+                crown.setAttribute('cy', imageY + trunkHeight/2);
+                crown.setAttribute('r', crownRadius);
+                crown.setAttribute('fill', '#228b22');
+                crown.setAttribute('stroke', '#006400');
+                crown.setAttribute('stroke-width', '1');
+                crown.setAttribute('opacity', imageOpacity);
+                image.appendChild(crown);
+                
+                // Inverted trunk (upside down - at top of inverted tree)
+                const trunk = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                trunk.setAttribute('x', imageX - trunkWidth/2);
+                trunk.setAttribute('y', imageY - trunkHeight);
+                trunk.setAttribute('width', trunkWidth);
+                trunk.setAttribute('height', trunkHeight);
+                trunk.setAttribute('fill', '#8b4513');
+                trunk.setAttribute('opacity', imageOpacity);
+                image.appendChild(trunk);
+                
+                // Add image to eyeGroup (bound to eye coordinate system)
+                // Image will move and scale WITH the eye
+                eyeGroup.appendChild(image);
+            }
+            
+            updatePerceptionPanel() {
+                // Update perception panel to show how person sees
+                // Distance-based perception logic implemented
+                // Perception depends on BOTH vision mode AND object distance
+                const panel = this.perceptionDisplay;
+                panel.innerHTML = '';
+                
+                // Create canvas for perception display
+                const canvas = document.createElement('canvas');
+                canvas.width = 200;
+                canvas.height = 200;
+                const ctx = canvas.getContext('2d');
+                
+                // Draw tree (centered, inside frame)
+                const treeX = 100;
+                const treeY = 120;
+                const baseCrownRadius = 40;
+                const baseTrunkWidth = 10;
+                const baseTrunkHeight = 50;
+                
+                // Calculate distance-based effects
+                const currentDistance = this.objectDistance;
+                const isNear = currentDistance < 150; // Near object threshold
+                const isFar = currentDistance > 300; // Far object threshold
+                
+                // Scale tree slightly based on distance (closer = slightly larger)
+                const distanceScale = 1.0 + (150 / currentDistance) * 0.2; // Slight scale variation
+                const crownRadius = baseCrownRadius * distanceScale;
+                const trunkWidth = baseTrunkWidth * distanceScale;
+                const trunkHeight = baseTrunkHeight * distanceScale;
+                
+                // Helper function to draw tree
+                const drawTree = () => {
+                    // Tree crown (round green circle)
+                    ctx.fillStyle = '#228b22';
+                    ctx.beginPath();
+                    ctx.arc(treeX, treeY - trunkHeight/2, crownRadius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#006400';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    
+                    // Tree trunk (rectangular brown, vertical)
+                    ctx.fillStyle = '#8b4513';
+                    ctx.fillRect(treeX - trunkWidth/2, treeY, trunkWidth, trunkHeight);
+                    ctx.strokeStyle = '#654321';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(treeX - trunkWidth/2, treeY, trunkWidth, trunkHeight);
+                };
+                
+                // Apply vision disorder effects based on BOTH condition AND distance
+                switch(this.condition) {
+                    case 'normal':
+                        // NORMAL VISION: Clear at all distances (within reasonable range)
+                        if (currentDistance < 80) {
+                            // Very close - slight blur (accommodation limit)
+                            ctx.filter = 'blur(1px)';
+                        } else {
+                            ctx.filter = 'none';
+                        }
+                        drawTree();
+                        break;
+                    case 'myopia':
+                        // MYOPIA: Near object → clearer, Far object → blurred
+                        if (isNear) {
+                            // Near object is clearer for myopia
+                            ctx.filter = 'blur(1px)';
+                        } else if (isFar) {
+                            // Far object is very blurred
+                            ctx.filter = 'blur(4px)';
+                        } else {
+                            // Medium distance - moderate blur
+                            ctx.filter = 'blur(2.5px)';
+                        }
+                        drawTree();
+                        break;
+                    case 'hyperopia':
+                        // HYPEROPIA: Near object → blurred, Far object → clearer
+                        if (isNear) {
+                            // Near object is blurred for hyperopia
+                            ctx.filter = 'blur(3px)';
+                        } else if (isFar) {
+                            // Far object is clearer
+                            ctx.filter = 'blur(0.5px)';
+                        } else {
+                            // Medium distance - moderate blur
+                            ctx.filter = 'blur(2px)';
+                        }
+                        drawTree();
+                        break;
+                    case 'presbyopia':
+                        // PRESBYOPIA: Near object → progressively blurred, Far object → mostly clear
+                        if (isNear) {
+                            // Near object is very blurred (reduced accommodation)
+                            ctx.filter = 'blur(3.5px)';
+                        } else if (isFar) {
+                            // Far object is mostly clear
+                            ctx.filter = 'blur(0.5px)';
+                        } else {
+                            // Medium distance - moderate blur
+                            ctx.filter = 'blur(2px)';
+                        }
+                        drawTree();
+                        break;
+                    case 'astigmatism':
+                        // ASTIGMATISM: Image distorted at all distances
+                        ctx.save();
+                        ctx.translate(treeX, treeY);
+                        ctx.scale(1.3, 0.8);
+                        ctx.translate(-treeX, -treeY);
+                        drawTree();
+                        ctx.restore();
+                        break;
+                    case 'cataract':
+                        // CATARACT: Image blurred and faded at all distances
+                        ctx.filter = 'blur(2px) brightness(0.7) contrast(0.6)';
+                        drawTree();
+                        break;
+                    case 'retinal-damage':
+                        // RETINAL DAMAGE: Missing part of tree (distance doesn't affect this)
+                        drawTree();
+                        // Dark spot (damage) - covers part of tree
+                        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                        ctx.beginPath();
+                        ctx.arc(treeX, treeY - 20, 30, 0, Math.PI * 2);
+                        ctx.fill();
+                        break;
+                }
+                
+                panel.appendChild(canvas);
+            }
+            
+            setupHoverInteractions() {
+                // Create tooltip element
+                if (!document.getElementById('anatomy-tooltip')) {
+                    const tooltip = document.createElement('div');
+                    tooltip.id = 'anatomy-tooltip';
+                    tooltip.style.cssText = 'position: absolute; background: rgba(0, 0, 0, 0.85); color: white; padding: 8px 12px; border-radius: 4px; font-size: 13px; pointer-events: none; z-index: 1000; display: none; max-width: 250px; line-height: 1.4;';
+                    document.body.appendChild(tooltip);
+                }
+                
+                const tooltip = document.getElementById('anatomy-tooltip');
+                const svgRect = this.svg.getBoundingClientRect();
+                
+                // Add hover events to all structures (including those in scaled eye group)
+                const structures = this.svg.querySelectorAll('[data-structure]');
+                structures.forEach(structure => {
+                    structure.addEventListener('mouseenter', (e) => {
+                        // Highlight structure
+                        const currentStroke = structure.getAttribute('stroke');
+                        const currentStrokeWidth = structure.getAttribute('stroke-width');
+                        structure.setAttribute('data-original-stroke', currentStroke || '');
+                        structure.setAttribute('data-original-stroke-width', currentStrokeWidth || '');
+                        structure.setAttribute('stroke', '#ffd700');
+                        structure.setAttribute('stroke-width', parseFloat(currentStrokeWidth || '2') + 2);
+                        structure.style.filter = 'drop-shadow(0 0 4px rgba(255, 215, 0, 0.6))';
+                        
+                        // Show tooltip
+                        const name = structure.getAttribute('data-name');
+                        const description = structure.getAttribute('data-description');
+                        tooltip.innerHTML = `<strong>${name}</strong><br>${description}`;
+                        tooltip.style.display = 'block';
+                    });
+                    
+                    structure.addEventListener('mousemove', (e) => {
+                        // Update tooltip position
+                        const mouseX = e.clientX;
+                        const mouseY = e.clientY;
+                        tooltip.style.left = (mouseX + 15) + 'px';
+                        tooltip.style.top = (mouseY - 10) + 'px';
+                    });
+                    
+                    structure.addEventListener('mouseleave', (e) => {
+                        // Remove highlight
+                        const originalStroke = structure.getAttribute('data-original-stroke');
+                        const originalStrokeWidth = structure.getAttribute('data-original-stroke-width');
+                        if (originalStroke) structure.setAttribute('stroke', originalStroke);
+                        if (originalStrokeWidth) structure.setAttribute('stroke-width', originalStrokeWidth);
+                        structure.style.filter = '';
+                        
+                        // Hide tooltip
+                        tooltip.style.display = 'none';
+                    });
+                });
+            }
+            
+            updateInfo() {
+                const conditionNames = {
+                    'normal': 'Нормальне око',
+                    'myopia': 'Короткозорість (Міопія)',
+                    'hyperopia': 'Далекозорість (Гіперметропія)',
+                    'astigmatism': 'Астигматизм',
+                    'cataract': 'Катаракта',
+                    'presbyopia': 'Пресбіопія',
+                    'retinal-damage': 'Пошкодження сітківки'
+                };
+                
+                const focus = this.calculateFocus();
+                const dims = this.getEyeDimensions();
+                const retinaX = dims.centerX + dims.radiusX - 2;
+                
+                let focusInfo, explanation, affectedStructure;
+                
+                switch(this.condition) {
+                    case 'myopia':
+                        focusInfo = `Фокус: перед сітківкою (на ${((retinaX - focus.x) / this.mmToPx).toFixed(1)}мм)`;
+                        explanation = 'Очне яблуко подовжене (26мм замість 24мм). Світло фокусується перед сітківкою, тому далекі об\'єкти виглядають розмитими.';
+                        affectedStructure = '<span class="highlight">Уражена структура: форма очного яблука</span>';
+                        break;
+                    case 'hyperopia':
+                        focusInfo = `Фокус: за сітківкою (на ${((focus.x - retinaX) / this.mmToPx).toFixed(1)}мм)`;
+                        explanation = 'Очне яблуко вкорочене (22мм замість 24мм). Світло фокусується за сітківкою, тому близькі об\'єкти виглядають розмитими.';
+                        affectedStructure = '<span class="highlight">Уражена структура: форма очного яблука</span>';
+                        break;
+                    case 'astigmatism':
+                        focusInfo = 'Фокус: кілька точок (нерівномірне заломлення)';
+                        explanation = 'Нерівна кривизна рогівки або кришталика. Світло фокусується в кількох точках одночасно, спричиняючи спотворення зображення.';
+                        affectedStructure = '<span class="highlight">Уражена структура: рогівка (нерівна кривизна)</span>';
+                        break;
+                    case 'cataract':
+                        focusInfo = 'Фокус: на сітківці, але зображення розмите';
+                        explanation = 'Помутніння кришталика. Світло розсіюється при проходженні через кришталик, зменшуючи контрастність та чіткість зображення.';
+                        affectedStructure = '<span class="highlight">Уражена структура: кришталик (помутніння)</span>';
+                        break;
+                    case 'presbyopia':
+                        focusInfo = `Фокус: за сітківкою (на ${((focus.x - retinaX) / this.mmToPx).toFixed(1)}мм)`;
+                        explanation = 'Зменшена гнучкість кришталика через старіння. Кришталик не може змінювати форму для фокусування на близьких об\'єктах.';
+                        affectedStructure = '<span class="highlight">Уражена структура: кришталик (зменшена гнучкість)</span>';
+                        break;
+                    case 'retinal-damage':
+                        focusInfo = 'Фокус: на сітківці';
+                        explanation = 'Пошкодження ділянки сітківки. Навіть при правильному фокусуванні, зображення спотворюється або відсутнє в ураженій області.';
+                        affectedStructure = '<span class="highlight">Уражена структура: сітківка (пошкодження)</span>';
+                        break;
+                    default:
+                        focusInfo = 'Фокус: на сітківці';
+                        explanation = 'Око має нормальну довжину (24мм). Світло фокусується точно на сітківці, забезпечуючи чітке зображення.';
+                        affectedStructure = '';
+                }
+                
+                document.getElementById('condition-name').innerHTML = `<strong>${conditionNames[this.condition]}</strong>`;
+                document.getElementById('focus-info').textContent = focusInfo;
+                document.getElementById('explanation').textContent = explanation;
+                document.getElementById('affected-structure').innerHTML = affectedStructure;
+            }
+        }
+        
+        // Initialize simulation when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new EyeSimulation();
+        });
+    </script>
+</body>
+</html>
